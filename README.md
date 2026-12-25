@@ -9,7 +9,8 @@ Dit is een **apart project** van Nexus-AI. Het bevat een volledig lokale AI-bot 
 - Lokaal neuraal netwerk (PyTorch + Stable-Baselines3)
 - Directe integratie met RLBot
 - Uitgebreide observatie (positie, snelheid, rotatie, boost, wheel contact, etc.)
-- Volledige beloningsfunctie (snelheid, afstand, touch, shot, goal, boost management)
+- Volledige beloningsfunctie inclusief **aerials**
+- **Multi-agent** ondersteuning (1v1, 2v2, 3v3)
 - Automatisch laden van getraind model
 - Training met RLGym + PPO
 
@@ -32,7 +33,10 @@ Als er een `rocket_league_bot.zip` in de map staat, wordt dat getrainde model au
 ## Training
 
 1. Start Rocket League + BakkesMod met de RLGym plugin
-2. Run:
+2. Pas in `train.py` de variabelen aan als je wilt:
+   - `TEAM_SIZE = 1` → 1, 2 of 3 voor 1v1 / 2v2 / 3v3
+   - `NUM_INSTANCES = 1` → verhoog voor meer parallelle matches
+3. Run:
 
 ```bash
 python train.py
@@ -44,7 +48,7 @@ Checkpoints worden opgeslagen in `./checkpoints/`. Het eindmodel wordt `rocket_l
 
 - `bot.py` — RLBot agent (laadt automatisch getraind model)
 - `decision_network.py` — basis neuraal netwerk
-- `train.py` — volledige training met uitgebreide beloningsfunctie
+- `train.py` — volledige training met aerial + multi-agent
 - `requirements.txt`
 
 ## Beloningsfunctie (samenvatting)
@@ -53,6 +57,7 @@ Checkpoints worden opgeslagen in `./checkpoints/`. Het eindmodel wordt `rocket_l
 - Bal aanraken + shot + goal
 - Afstand tot bal en doel
 - Boost bewaren
+- **Aerials** (hoogte, verticale snelheid, bal aanraken in de lucht)
 - Negatieve beloning voor concede
 
-**Let op:** Training duurt lang (miljoenen stappen) en vereist Rocket League + BakkesMod. Een ongetraind model speelt nog niet goed.
+**Let op:** Training duurt lang (miljoenen stappen) en vereist Rocket League + BakkesMod. Een ongetraind model speelt nog niet goed. Multi-agent training is zwaarder voor je PC.
