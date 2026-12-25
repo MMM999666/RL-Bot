@@ -1,5 +1,6 @@
 """
 Geoptimaliseerde training voor de sterkste mogelijke RL-Bot.
+Met Advanced Observation Builder en Advanced Rewards.
 
 Vereisten:
 - Rocket League + BakkesMod + RLGym plugin
@@ -25,10 +26,10 @@ from stable_baselines3.common.callbacks import CheckpointCallback
 import os
 import numpy as np
 
+from advanced_obs import AdvancedObsBuilder
+from advanced_rewards import KickoffReward, BoostPickupReward
+
 class StrongAerialReward:
-    """
-    Sterke aerial beloning: beloont alleen nuttige aerials (dicht bij de bal, hoge snelheid).
-    """
     def __init__(self, min_height=300):
         self.min_height = min_height
 
@@ -47,41 +48,31 @@ class StrongAerialReward:
         dist = np.linalg.norm(car.position - state.ball.position)
         ball_height = state.ball.position[2]
 
-        # Alleen belonen als de bal ook hoog is of dichtbij
         if ball_height < 200 and dist > 400:
             return 0.0
 
-        # Hoogte + snelheid richting bal
         height_reward = min(height / 1500.0, 1.0)
         vel = car.linear_velocity
         speed = np.linalg.norm(vel)
         speed_reward = min(speed / 2000.0, 1.0)
-
-        # Extra als dicht bij de bal in de lucht
         proximity = max(0, 1.0 - dist / 500.0)
 
         return (height_reward * 0.3 + speed_reward * 0.4 + proximity * 0.8)
 
 def get_reward_function():
-    """
-    Geoptimaliseerde beloningsfunctie gericht op competitief spelen.
-    """
     return CombinedReward(
         (
-            # Kern: bal en doel
             VelocityPlayerToBallReward(),
             VelocityBallToGoalReward(),
             TouchBallReward(),
-            # Positionering
             LiuDistancePlayerToBallReward(),
             LiuDistanceBallToGoalReward(),
             FaceBallReward(),
-            # Resources
             SaveBoostReward(),
             VelocityReward(),
-            # Aerials
             StrongAerialReward(min_height=300),
-            # Events (hoogste gewicht)
+            KickoffReward(),
+            BoostPickupReward(),
             EventReward(
                 goal=1.0,
                 team_goal=1.0,
@@ -95,14 +86,16 @@ def get_reward_function():
         (
             0.03,   # VelocityPlayerToBall
             0.20,   # VelocityBallToGoal
-            0.15,   # TouchBall
-            0.05,   # DistancePlayerToBall
-            0.10,   # DistanceBallToGoal
+            0.12,   # TouchBall
+            0.04,   # DistancePlayerToBall
+            0.08,   # DistanceBallToGoal
             0.01,   # FaceBall
-            0.03,   # SaveBoost
+            0.02,   # SaveBoost
             0.01,   # Velocity
-            0.20,   # StrongAerialReward
-            1.5,    # EventReward (hoogste)
+            0.15,   # StrongAerialReward
+            0.05,   # KickoffReward
+            0.03,   # BoostPickupReward
+            1.5,    # EventReward
         ),
     )
 
@@ -110,7 +103,7 @@ def get_match(team_size=1):
     return Match(
         reward_function=get_reward_function(),
         terminal_conditions=[],
-        obs_builder=None,
+        obs_builder=AdvancedObsBuilder(),
         action_parser=None,
         state_setter=None,
         team_size=team_size,
@@ -118,12 +111,11 @@ def get_match(team_size=1):
     )
 
 def main():
-    print("Starting optimized RLGym training (best possible)...")
+    print("Starting optimized RLGym training with Advanced Obs + Rewards...")
     print("Zorg dat Rocket League + BakkesMod + RLGym plugin draaien.")
 
-    # Aanbevolen: start met 1v1, later 2v2
     TEAM_SIZE = 1
-    NUM_INSTANCES = 2  # Verhoog als je genoeg RAM hebt
+    NUM_INSTANCES = 2
 
     os.makedirs("./checkpoints", exist_ok=True)
     os.makedirs("./tensorboard", exist_ok=True)
