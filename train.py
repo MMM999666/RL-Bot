@@ -1,6 +1,5 @@
 """
-Geoptimaliseerde training voor de sterkste mogelijke RL-Bot.
-Met Advanced Observation Builder en Advanced Rewards.
+Sterkste praktische PPO training voor RL-Bot.
 
 Vereisten:
 - Rocket League + BakkesMod + RLGym plugin
@@ -85,18 +84,18 @@ def get_reward_function():
             ),
         ),
         (
-            0.03,   # VelocityPlayerToBall
-            0.20,   # VelocityBallToGoal
-            0.12,   # TouchBall
-            0.04,   # DistancePlayerToBall
-            0.08,   # DistanceBallToGoal
-            0.01,   # FaceBall
-            0.02,   # SaveBoost
-            0.01,   # Velocity
-            0.15,   # StrongAerialReward
-            0.05,   # KickoffReward
-            0.03,   # BoostPickupReward
-            1.5,    # EventReward
+            0.03,
+            0.20,
+            0.12,
+            0.04,
+            0.08,
+            0.01,
+            0.02,
+            0.01,
+            0.15,
+            0.05,
+            0.03,
+            1.5,
         ),
     )
 
@@ -117,7 +116,7 @@ def get_match(team_size=1, use_fast_obs=True):
     )
 
 def main():
-    print("Starting optimized RLGym training...")
+    print("Starting STRONGEST practical PPO training...")
     print("Zorg dat Rocket League + BakkesMod + RLGym plugin draaien.")
 
     TEAM_SIZE = 1
@@ -137,33 +136,38 @@ def main():
     )
 
     checkpoint_callback = CheckpointCallback(
-        save_freq=50_000,
+        save_freq=100_000,
         save_path="./checkpoints/",
         name_prefix="rlbot_best",
     )
 
-    # Geoptimaliseerde hyperparameters voor Rocket League
+    # Sterkste praktische hyperparameters
+    policy_kwargs = dict(
+        net_arch=dict(pi=[256, 256], vf=[256, 256])
+    )
+
     model = PPO(
         "MlpPolicy",
         env,
         verbose=1,
-        learning_rate=3e-4,          # iets hoger voor snellere progressie
-        n_steps=2048,                # kortere rollouts voor stabielere updates
-        batch_size=256,              # kleinere batches voor betere gradient
+        learning_rate=3e-4,
+        n_steps=2048,
+        batch_size=256,
         n_epochs=10,
-        gamma=0.99,                  # standaard discount
+        gamma=0.99,
         gae_lambda=0.95,
         clip_range=0.2,
         clip_range_vf=0.2,
-        ent_coef=0.01,               # iets meer exploratie
+        ent_coef=0.01,
         vf_coef=0.5,
         max_grad_norm=0.5,
-        target_kl=0.03,              # vroegtijdig stoppen bij te grote updates
+        target_kl=0.03,
+        policy_kwargs=policy_kwargs,
         tensorboard_log="./tensorboard/",
     )
 
     model.learn(
-        total_timesteps=15_000_000,  # iets minder, maar efficiënter
+        total_timesteps=20_000_000,
         callback=checkpoint_callback,
         progress_bar=True,
     )
