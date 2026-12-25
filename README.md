@@ -14,6 +14,7 @@ Dit is een **apart project** van Nexus-AI. Het bevat een volledig lokale AI-bot 
 - Multi-agent ondersteuning (1v1, 2v2, 3v3)
 - Automatisch laden van getraind model
 - **Training curve analyse**
+- **PPO en SAC** ondersteuning
 
 ## Installatie
 
@@ -31,44 +32,43 @@ pip install -r requirements.txt
 
 ## Training
 
-1. Start Rocket League + BakkesMod met de RLGym plugin
-2. In `train.py` kun je kiezen:
-   - `USE_FAST_OBS = True` → snelle frame stacking + lichte attention (aanbevolen)
-   - `USE_FAST_OBS = False` → originele AdvancedObsBuilder
-3. Run:
-
+### PPO (aanbevolen voor begin)
 ```bash
 python train.py
 ```
 
-## Analyse van training curves
+### SAC (alternatief, vaak sample-efficienter)
+```bash
+python train_sac.py
+```
 
-Na de training:
+## PPO vs SAC
+
+| Aspect | PPO | SAC |
+|--------|-----|-----|
+| Type | On-policy | Off-policy |
+| Sample efficiency | Lager | Hoger |
+| Stabiliteit | Zeer stabiel | Goed, maar gevoeliger |
+| Snelheid per update | Snel | Iets trager |
+| Aanbevolen stappen | 15M | 5M |
+| Beste voor | Betrouwbare training | Snellere progressie met minder data |
+
+**Aanbeveling:** Start met PPO. Probeer SAC als je sneller resultaat wilt met minder stappen.
+
+## Analyse van training curves
 
 ```bash
 python analyze_curves.py
 ```
 
-Dit maakt:
-- Een tekstuele samenvatting in de terminal
-- Een grafiek: `training_curves.png`
-
 ## Bestanden
 
 - `bot.py` — RLBot agent
 - `decision_network.py` — basis neuraal netwerk
-- `train.py` — training
+- `train.py` — PPO training
+- `train_sac.py` — SAC training
 - `analyze_curves.py` — analyse van training curves
 - `fast_obs.py` — snelle frame stacking + lichte attention
 - `advanced_obs.py` — originele advanced observation
 - `advanced_rewards.py` — advanced rewards
 - `requirements.txt`
-
-## Fast Frame Stacking + Attention
-
-- Stack van slechts **2 frames** (geen merkbare vertraging)
-- Lichte attention (gemiddelde + max over entities)
-- Compacte observatie (64 features per frame)
-- Doel: betere context zonder snelheidsverlies
-
-**Let op:** Training duurt lang. De fast versie is ontworpen om even snel of sneller te zijn dan de vorige AdvancedObs.
