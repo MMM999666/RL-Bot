@@ -14,7 +14,7 @@ Dit is een **apart project** van Nexus-AI. Het bevat een volledig lokale AI-bot 
 - Multi-agent ondersteuning (1v1, 2v2, 3v3)
 - Automatisch laden van getraind model
 - **Training curve analyse**
-- **PPO en SAC** ondersteuning
+- **PPO, SAC en TD3** ondersteuning
 
 ## Installatie
 
@@ -37,23 +37,38 @@ pip install -r requirements.txt
 python train.py
 ```
 
-### SAC (alternatief, vaak sample-efficienter)
+### SAC
 ```bash
 python train_sac.py
 ```
 
-## PPO vs SAC
+### TD3
+```bash
+python train_td3.py
+```
 
-| Aspect | PPO | SAC |
-|--------|-----|-----|
-| Type | On-policy | Off-policy |
-| Sample efficiency | Lager | Hoger |
-| Stabiliteit | Zeer stabiel | Goed, maar gevoeliger |
-| Snelheid per update | Snel | Iets trager |
-| Aanbevolen stappen | 15M | 5M |
-| Beste voor | Betrouwbare training | Snellere progressie met minder data |
+## Vergelijking: PPO vs SAC vs TD3
 
-**Aanbeveling:** Start met PPO. Probeer SAC als je sneller resultaat wilt met minder stappen.
+| Aspect | PPO | SAC | TD3 |
+|--------|-----|-----|-----|
+| Type | On-policy | Off-policy | Off-policy |
+| Policy | Stochastisch | Stochastisch | **Deterministisch** |
+| Sample efficiency | Lager | Hoog | Hoog |
+| Exploratie | Entropy | Entropy (auto) | Noise |
+| Stabiliteit | Zeer hoog | Goed | Goed |
+| Snelheid per update | Snel | Middel | Middel |
+| Aanbevolen stappen | 15M | 5M | 5M |
+| Beste voor | Betrouwbaar | Snelle progressie | Precieze controle |
+
+### SAC vs TD3
+- **SAC**: beter in exploratie door entropy. Vaak stabieler in complexe omgevingen.
+- **TD3**: deterministisch, soms iets efficiënter als de optimale policy weinig random is. Minder exploratie.
+- **Voor Rocket League**: SAC is meestal de betere keuze van de twee off-policy algoritmes.
+
+**Aanbeveling:**
+1. Start met **PPO**
+2. Probeer **SAC** voor snellere progressie
+3. TD3 is optioneel (vaak minder sterk dan SAC in Rocket League)
 
 ## Analyse van training curves
 
@@ -67,6 +82,7 @@ python analyze_curves.py
 - `decision_network.py` — basis neuraal netwerk
 - `train.py` — PPO training
 - `train_sac.py` — SAC training
+- `train_td3.py` — TD3 training
 - `analyze_curves.py` — analyse van training curves
 - `fast_obs.py` — snelle frame stacking + lichte attention
 - `advanced_obs.py` — originele advanced observation
