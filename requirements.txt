@@ -6,3 +6,7 @@ rlbot
 rlgym
 stable-baselines3
 rlgym-tools
+
+# Voor analyse van training curves
+tensorboard
+matplotlib
