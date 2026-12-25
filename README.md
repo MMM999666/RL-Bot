@@ -13,6 +13,7 @@ Dit is een **apart project** van Nexus-AI. Het bevat een volledig lokale AI-bot 
 - Advanced Rewards (kickoff, boost pickup, sterke aerials)
 - Multi-agent ondersteuning (1v1, 2v2, 3v3)
 - Automatisch laden van getraind model
+- **Training curve analyse**
 
 ## Installatie
 
@@ -40,11 +41,24 @@ pip install -r requirements.txt
 python train.py
 ```
 
+## Analyse van training curves
+
+Na de training:
+
+```bash
+python analyze_curves.py
+```
+
+Dit maakt:
+- Een tekstuele samenvatting in de terminal
+- Een grafiek: `training_curves.png`
+
 ## Bestanden
 
 - `bot.py` — RLBot agent
 - `decision_network.py` — basis neuraal netwerk
 - `train.py` — training
+- `analyze_curves.py` — analyse van training curves
 - `fast_obs.py` — snelle frame stacking + lichte attention
 - `advanced_obs.py` — originele advanced observation
 - `advanced_rewards.py` — advanced rewards
