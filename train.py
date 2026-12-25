@@ -28,6 +28,7 @@ import numpy as np
 
 from advanced_obs import AdvancedObsBuilder
 from advanced_rewards import KickoffReward, BoostPickupReward
+from fast_obs import FastStackedAttentionObs
 
 class StrongAerialReward:
     def __init__(self, min_height=300):
@@ -99,11 +100,20 @@ def get_reward_function():
         ),
     )
 
-def get_match(team_size=1):
+def get_match(team_size=1, use_fast_obs=True):
+    """
+    use_fast_obs=True → snelle frame stacking + lichte attention
+    use_fast_obs=False → originele AdvancedObsBuilder
+    """
+    if use_fast_obs:
+        obs_builder = FastStackedAttentionObs(stack_size=2)
+    else:
+        obs_builder = AdvancedObsBuilder()
+
     return Match(
         reward_function=get_reward_function(),
         terminal_conditions=[],
-        obs_builder=AdvancedObsBuilder(),
+        obs_builder=obs_builder,
         action_parser=None,
         state_setter=None,
         team_size=team_size,
@@ -111,17 +121,18 @@ def get_match(team_size=1):
     )
 
 def main():
-    print("Starting optimized RLGym training with Advanced Obs + Rewards...")
+    print("Starting optimized RLGym training...")
     print("Zorg dat Rocket League + BakkesMod + RLGym plugin draaien.")
 
     TEAM_SIZE = 1
     NUM_INSTANCES = 2
+    USE_FAST_OBS = True  # True = frame stacking + lichte attention (sneller/compacter)
 
     os.makedirs("./checkpoints", exist_ok=True)
     os.makedirs("./tensorboard", exist_ok=True)
 
     def match_func():
-        return get_match(team_size=TEAM_SIZE)
+        return get_match(team_size=TEAM_SIZE, use_fast_obs=USE_FAST_OBS)
 
     env = SB3MultipleInstanceEnv(
         match_func_or_matches=match_func,
