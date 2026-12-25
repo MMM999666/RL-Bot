@@ -14,7 +14,7 @@ Dit is een **apart project** van Nexus-AI. Het bevat een volledig lokale AI-bot 
 - Multi-agent ondersteuning (1v1, 2v2, 3v3)
 - Automatisch laden van getraind model
 - **Training curve analyse**
-- **PPO, SAC en TD3** ondersteuning
+- **PPO (sterkste), SAC en TD3** ondersteuning
 
 ## Installatie
 
@@ -32,43 +32,34 @@ pip install -r requirements.txt
 
 ## Training
 
-### PPO (aanbevolen voor begin)
+### PPO — Sterkste configuratie (aanbevolen)
 ```bash
 python train.py
 ```
+- Groter netwerk (256x256)
+- 20 miljoen stappen
+- Geoptimaliseerde hyperparameters
 
-### SAC
+### SAC (alternatief)
 ```bash
 python train_sac.py
 ```
 
-### TD3
+### TD3 (experimenteel)
 ```bash
 python train_td3.py
 ```
 
-## Vergelijking: PPO vs SAC vs TD3
+## Vergelijking
 
-| Aspect | PPO | SAC | TD3 |
-|--------|-----|-----|-----|
-| Type | On-policy | Off-policy | Off-policy |
-| Policy | Stochastisch | Stochastisch | **Deterministisch** |
-| Sample efficiency | Lager | Hoog | Hoog |
-| Exploratie | Entropy | Entropy (auto) | Noise |
-| Stabiliteit | Zeer hoog | Goed | Goed |
-| Snelheid per update | Snel | Middel | Middel |
-| Aanbevolen stappen | 15M | 5M | 5M |
-| Beste voor | Betrouwbaar | Snelle progressie | Precieze controle |
+| Aspect | PPO (beste) | SAC | TD3 |
+|--------|-------------|-----|-----|
+| Stabiliteit | **Hoogste** | Goed | Goed |
+| Eindprestatie | **Sterkst** | Goed | Matig |
+| Sample efficiency | Lager | **Hoog** | Hoog |
+| Aanbevolen stappen | 20M | 5M | 5M |
 
-### SAC vs TD3
-- **SAC**: beter in exploratie door entropy. Vaak stabieler in complexe omgevingen.
-- **TD3**: deterministisch, soms iets efficiënter als de optimale policy weinig random is. Minder exploratie.
-- **Voor Rocket League**: SAC is meestal de betere keuze van de twee off-policy algoritmes.
-
-**Aanbeveling:**
-1. Start met **PPO**
-2. Probeer **SAC** voor snellere progressie
-3. TD3 is optioneel (vaak minder sterk dan SAC in Rocket League)
+**Aanbeveling:** Gebruik **PPO** (`python train.py`). Dit is de sterkste en meest betrouwbare configuratie.
 
 ## Analyse van training curves
 
@@ -80,7 +71,7 @@ python analyze_curves.py
 
 - `bot.py` — RLBot agent
 - `decision_network.py` — basis neuraal netwerk
-- `train.py` — PPO training
+- `train.py` — **sterkste PPO training**
 - `train_sac.py` — SAC training
 - `train_td3.py` — TD3 training
 - `analyze_curves.py` — analyse van training curves
