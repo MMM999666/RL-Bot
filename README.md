@@ -8,11 +8,12 @@ Dit is een **apart project** van Nexus-AI. Het bevat een volledig lokale AI-bot 
 
 - Lokaal neuraal netwerk (PyTorch + Stable-Baselines3)
 - Directe integratie met RLBot
-- Uitgebreide observatie (positie, snelheid, rotatie, boost, wheel contact, etc.)
-- Volledige beloningsfunctie inclusief **aerials**
+- Uitgebreide observatie
+- **Geoptimaliseerde beloningsfunctie** gericht op competitief spelen
+- **Sterke aerial beloning** (alleen nuttige aerials)
 - **Multi-agent** ondersteuning (1v1, 2v2, 3v3)
 - Automatisch laden van getraind model
-- Training met RLGym + PPO
+- Geoptimaliseerde PPO hyperparameters
 
 ## Installatie
 
@@ -28,36 +29,35 @@ pip install -r requirements.txt
 2. Zet deze map als bot in de RLBot GUI
 3. Start een match
 
-Als er een `rocket_league_bot.zip` in de map staat, wordt dat getrainde model automatisch geladen. Anders valt de bot terug op het basisnetwerk.
+Als er een `rocket_league_bot.zip` in de map staat, wordt dat getrainde model automatisch geladen.
 
-## Training
+## Training (geoptimaliseerd)
 
 1. Start Rocket League + BakkesMod met de RLGym plugin
-2. Pas in `train.py` de variabelen aan als je wilt:
-   - `TEAM_SIZE = 1` → 1, 2 of 3 voor 1v1 / 2v2 / 3v3
-   - `NUM_INSTANCES = 1` → verhoog voor meer parallelle matches
+2. Pas in `train.py` indien nodig:
+   - `TEAM_SIZE = 1` → 1, 2 of 3
+   - `NUM_INSTANCES = 2` → verhoog als je genoeg RAM hebt
 3. Run:
 
 ```bash
 python train.py
 ```
 
-Checkpoints worden opgeslagen in `./checkpoints/`. Het eindmodel wordt `rocket_league_bot.zip`.
+Training is ingesteld op 20 miljoen stappen met sterkere hyperparameters. Checkpoints worden opgeslagen in `./checkpoints/`.
 
 ## Bestanden
 
-- `bot.py` — RLBot agent (laadt automatisch getraind model)
+- `bot.py` — RLBot agent
 - `decision_network.py` — basis neuraal netwerk
-- `train.py` — volledige training met aerial + multi-agent
+- `train.py` — geoptimaliseerde training
 - `requirements.txt`
 
-## Beloningsfunctie (samenvatting)
+## Beloningsfunctie (geoptimaliseerd)
 
-- Snelheid richting bal / bal richting doel
-- Bal aanraken + shot + goal
-- Afstand tot bal en doel
-- Boost bewaren
-- **Aerials** (hoogte, verticale snelheid, bal aanraken in de lucht)
-- Negatieve beloning voor concede
+- Hoge beloning voor goals en shots
+- Sterke straf voor concede
+- Nuttige aerials (dicht bij de bal, hoge snelheid)
+- Positionering en boost management
+- Bal naar het doel duwen
 
-**Let op:** Training duurt lang (miljoenen stappen) en vereist Rocket League + BakkesMod. Een ongetraind model speelt nog niet goed. Multi-agent training is zwaarder voor je PC.
+**Let op:** Training duurt lang en is zwaar. Dit is de sterkste configuratie die praktisch haalbaar is zonder custom complexere rewards of observation builders.
