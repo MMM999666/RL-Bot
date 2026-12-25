@@ -8,9 +8,9 @@ Dit is een **apart project** van Nexus-AI. Het bevat een volledig lokale AI-bot 
 
 - Lokaal neuraal netwerk (PyTorch + Stable-Baselines3)
 - Directe integratie met RLBot
-- Uitgebreide observatie
+- **Advanced Observation Builder** (relatieve posities, boost pads, tegenstanders, allies)
+- **Advanced Rewards** (kickoff, boost pickup, sterke aerials)
 - **Geoptimaliseerde beloningsfunctie** gericht op competitief spelen
-- **Sterke aerial beloning** (alleen nuttige aerials)
 - **Multi-agent** ondersteuning (1v1, 2v2, 3v3)
 - Automatisch laden van getraind model
 - Geoptimaliseerde PPO hyperparameters
@@ -43,21 +43,31 @@ Als er een `rocket_league_bot.zip` in de map staat, wordt dat getrainde model au
 python train.py
 ```
 
-Training is ingesteld op 20 miljoen stappen met sterkere hyperparameters. Checkpoints worden opgeslagen in `./checkpoints/`.
+Training is ingesteld op 20 miljoen stappen. Checkpoints worden opgeslagen in `./checkpoints/`.
 
 ## Bestanden
 
 - `bot.py` — RLBot agent
 - `decision_network.py` — basis neuraal netwerk
 - `train.py` — geoptimaliseerde training
+- `advanced_obs.py` — Advanced Observation Builder
+- `advanced_rewards.py` — Advanced Rewards (kickoff, boost pickup)
 - `requirements.txt`
 
-## Beloningsfunctie (geoptimaliseerd)
+## Advanced Observation Builder
 
-- Hoge beloning voor goals en shots
-- Sterke straf voor concede
-- Nuttige aerials (dicht bij de bal, hoge snelheid)
-- Positionering en boost management
-- Bal naar het doel duwen
+Geeft de bot:
+- Relatieve positie en snelheid tot de bal
+- Boost pads
+- Informatie over allies en tegenstanders
+- Orientatie (forward / up)
+- Boost, on_ground, has_flip, is_demoed
 
-**Let op:** Training duurt lang en is zwaar. Dit is de sterkste configuratie die praktisch haalbaar is zonder custom complexere rewards of observation builders.
+## Advanced Rewards
+
+- KickoffReward — beloning voor goede kickoff
+- BoostPickupReward — beloning voor het pakken van boost
+- StrongAerialReward — alleen nuttige aerials
+- EventReward — goals, shots, saves, concede
+
+**Let op:** Training duurt lang en is zwaar. Dit is de sterkste configuratie die praktisch haalbaar is.
