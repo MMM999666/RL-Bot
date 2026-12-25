@@ -101,10 +101,6 @@ def get_reward_function():
     )
 
 def get_match(team_size=1, use_fast_obs=True):
-    """
-    use_fast_obs=True → snelle frame stacking + lichte attention
-    use_fast_obs=False → originele AdvancedObsBuilder
-    """
     if use_fast_obs:
         obs_builder = FastStackedAttentionObs(stack_size=2)
     else:
@@ -126,7 +122,7 @@ def main():
 
     TEAM_SIZE = 1
     NUM_INSTANCES = 2
-    USE_FAST_OBS = True  # True = frame stacking + lichte attention (sneller/compacter)
+    USE_FAST_OBS = True
 
     os.makedirs("./checkpoints", exist_ok=True)
     os.makedirs("./tensorboard", exist_ok=True)
@@ -141,30 +137,33 @@ def main():
     )
 
     checkpoint_callback = CheckpointCallback(
-        save_freq=25_000,
+        save_freq=50_000,
         save_path="./checkpoints/",
         name_prefix="rlbot_best",
     )
 
+    # Geoptimaliseerde hyperparameters voor Rocket League
     model = PPO(
         "MlpPolicy",
         env,
         verbose=1,
-        learning_rate=1e-4,
-        n_steps=4096,
-        batch_size=512,
+        learning_rate=3e-4,          # iets hoger voor snellere progressie
+        n_steps=2048,                # kortere rollouts voor stabielere updates
+        batch_size=256,              # kleinere batches voor betere gradient
         n_epochs=10,
-        gamma=0.995,
+        gamma=0.99,                  # standaard discount
         gae_lambda=0.95,
         clip_range=0.2,
-        ent_coef=0.005,
+        clip_range_vf=0.2,
+        ent_coef=0.01,               # iets meer exploratie
         vf_coef=0.5,
         max_grad_norm=0.5,
+        target_kl=0.03,              # vroegtijdig stoppen bij te grote updates
         tensorboard_log="./tensorboard/",
     )
 
     model.learn(
-        total_timesteps=20_000_000,
+        total_timesteps=15_000_000,  # iets minder, maar efficiënter
         callback=checkpoint_callback,
         progress_bar=True,
     )
