@@ -1,5 +1,5 @@
 """
-Volledige training script voor RL-Bot met RLGym (multi-agent + aerial).
+Geoptimaliseerde training voor de sterkste mogelijke RL-Bot.
 
 Vereisten:
 - Rocket League + BakkesMod + RLGym plugin
@@ -25,86 +25,88 @@ from stable_baselines3.common.callbacks import CheckpointCallback
 import os
 import numpy as np
 
-class AerialReward:
+class StrongAerialReward:
     """
-    Beloning voor aerials: hoogte + snelheid in de lucht + bal aanraken in de lucht.
+    Sterke aerial beloning: beloont alleen nuttige aerials (dicht bij de bal, hoge snelheid).
     """
-    def __init__(self, min_height=200):
+    def __init__(self, min_height=300):
         self.min_height = min_height
 
     def reset(self, initial_state):
         pass
 
     def get_reward(self, player, state, previous_action):
-        car = player.car_data
-        height = car.position[2]
-        if height < self.min_height or player.on_ground:
+        if player.on_ground:
             return 0.0
 
-        # Beloning voor hoogte
-        height_reward = (height - self.min_height) / 1000.0
+        car = player.car_data
+        height = car.position[2]
+        if height < self.min_height:
+            return 0.0
 
-        # Beloning voor verticale snelheid
-        vel_z = car.linear_velocity[2]
-        vel_reward = max(0, vel_z / 1000.0)
-
-        # Extra als de bal ook hoog is en dichtbij
-        ball_height = state.ball.position[2]
         dist = np.linalg.norm(car.position - state.ball.position)
-        ball_reward = 0.0
-        if ball_height > self.min_height and dist < 300:
-            ball_reward = 0.5
+        ball_height = state.ball.position[2]
 
-        return height_reward + vel_reward + ball_reward
+        # Alleen belonen als de bal ook hoog is of dichtbij
+        if ball_height < 200 and dist > 400:
+            return 0.0
+
+        # Hoogte + snelheid richting bal
+        height_reward = min(height / 1500.0, 1.0)
+        vel = car.linear_velocity
+        speed = np.linalg.norm(vel)
+        speed_reward = min(speed / 2000.0, 1.0)
+
+        # Extra als dicht bij de bal in de lucht
+        proximity = max(0, 1.0 - dist / 500.0)
+
+        return (height_reward * 0.3 + speed_reward * 0.4 + proximity * 0.8)
 
 def get_reward_function():
     """
-    Uitgebreide beloningsfunctie met aerial support.
+    Geoptimaliseerde beloningsfunctie gericht op competitief spelen.
     """
     return CombinedReward(
         (
-            # Basis
+            # Kern: bal en doel
             VelocityPlayerToBallReward(),
             VelocityBallToGoalReward(),
             TouchBallReward(),
-            FaceBallReward(),
-            # Afstand
+            # Positionering
             LiuDistancePlayerToBallReward(),
             LiuDistanceBallToGoalReward(),
-            # Boost & snelheid
+            FaceBallReward(),
+            # Resources
             SaveBoostReward(),
             VelocityReward(),
-            # Aerial
-            AerialReward(min_height=250),
-            # Events
+            # Aerials
+            StrongAerialReward(min_height=300),
+            # Events (hoogste gewicht)
             EventReward(
                 goal=1.0,
                 team_goal=1.0,
-                concede=-1.0,
-                touch=0.05,
-                shot=0.3,
-                save=0.4,
-                demo=0.1,
+                concede=-1.5,
+                touch=0.02,
+                shot=0.5,
+                save=0.6,
+                demo=0.15,
             ),
         ),
         (
-            0.05,   # VelocityPlayerToBall
-            0.15,   # VelocityBallToGoal
-            0.25,   # TouchBall
-            0.02,   # FaceBall
-            0.08,   # DistancePlayerToBall
-            0.12,   # DistanceBallToGoal
-            0.02,   # SaveBoost
+            0.03,   # VelocityPlayerToBall
+            0.20,   # VelocityBallToGoal
+            0.15,   # TouchBall
+            0.05,   # DistancePlayerToBall
+            0.10,   # DistanceBallToGoal
+            0.01,   # FaceBall
+            0.03,   # SaveBoost
             0.01,   # Velocity
-            0.15,   # AerialReward
-            1.0,    # EventReward
+            0.20,   # StrongAerialReward
+            1.5,    # EventReward (hoogste)
         ),
     )
 
 def get_match(team_size=1):
-    """
-    Match configuratie. Zet team_size=2 of 3 voor multi-agent.
-    """
     return Match(
         reward_function=get_reward_function(),
         terminal_conditions=[],
@@ -116,12 +118,12 @@ def get_match(team_size=1):
     )
 
 def main():
-    print("Starting full RLGym training (multi + aerial)...")
+    print("Starting optimized RLGym training (best possible)...")
     print("Zorg dat Rocket League + BakkesMod + RLGym plugin draaien.")
 
-    # Kies team size: 1 = 1v1, 2 = 2v2, 3 = 3v3
+    # Aanbevolen: start met 1v1, later 2v2
     TEAM_SIZE = 1
-    NUM_INSTANCES = 1  # Verhoog voor meer parallelle matches (meer RAM)
+    NUM_INSTANCES = 2  # Verhoog als je genoeg RAM hebt
 
     os.makedirs("./checkpoints", exist_ok=True)
     os.makedirs("./tensorboard", exist_ok=True)
@@ -132,32 +134,34 @@ def main():
     env = SB3MultipleInstanceEnv(
         match_func_or_matches=match_func,
         num_instances=NUM_INSTANCES,
-        wait_time=90,
+        wait_time=120,
     )
 
     checkpoint_callback = CheckpointCallback(
-        save_freq=50_000,
+        save_freq=25_000,
         save_path="./checkpoints/",
-        name_prefix="rlbot_model",
+        name_prefix="rlbot_best",
     )
 
     model = PPO(
         "MlpPolicy",
         env,
         verbose=1,
-        learning_rate=3e-4,
-        n_steps=2048,
-        batch_size=256,
+        learning_rate=1e-4,
+        n_steps=4096,
+        batch_size=512,
         n_epochs=10,
-        gamma=0.99,
+        gamma=0.995,
         gae_lambda=0.95,
         clip_range=0.2,
-        ent_coef=0.01,
+        ent_coef=0.005,
+        vf_coef=0.5,
+        max_grad_norm=0.5,
         tensorboard_log="./tensorboard/",
     )
 
     model.learn(
-        total_timesteps=10_000_000,
+        total_timesteps=20_000_000,
         callback=checkpoint_callback,
         progress_bar=True,
     )
